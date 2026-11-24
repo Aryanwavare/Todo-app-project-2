@@ -84,7 +84,7 @@ const match = (g: AbstractControl) =>
         </div>
 
         @if (c.password.touched && c.password.invalid) {
-          <span class="err">Password must contain at least 6 characters.</span>
+          <span class="err">Password must contain at least 8 characters.</span>
         }
       </div>
 
