@@ -14,12 +14,13 @@ import { Task } from '../../../core/models/models';
     </div>
     <div class="field"><label for="d">Details (optional)</label><textarea id="d" rows="3" formControlName="description"></textarea></div>
     <div class="field">
-  <label for="dueDate">Due Date</label>
+  <label for="dueDate">Due Date</label> 
   <input id="dueDate" type="date" formControlName="dueDate">
 </div>
     <div class="row">
       <button class="btn" [disabled]="form.invalid">{{ task() ? 'Save changes' : 'Add task' }}</button>
       @if (task()) { <button type="button" class="btn ghost" (click)="cancel.emit()">Cancel</button> }
+      <button type="button" class="btn ghost " (click)="setTitleFromVoice('Buy milk')">Test Voice</button>
     </div>
   </form>`
 })
@@ -49,7 +50,14 @@ constructor() {
     });
   });
 }
-
+/** Voice se aaya FINAL text title box mein daalta hai. User use edit kar sakta hai. */
+setTitleFromVoice(text: string) {
+  const clean = text.trim().slice(0, 80);   // title max 80 characters
+  if (!clean) return;
+  this.form.controls.title.setValue(clean);
+  this.form.controls.title.markAsDirty();
+  this.form.controls.title.markAsTouched();
+}
 submit() {
   if (this.form.invalid) return;
 
