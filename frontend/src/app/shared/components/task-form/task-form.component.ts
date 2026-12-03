@@ -1,3 +1,4 @@
+import {SpeechService} from '../../../core/services/speech.service';
 import { Component, effect, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Task } from '../../../core/models/models';
@@ -20,12 +21,15 @@ import { Task } from '../../../core/models/models';
     <div class="row">
       <button class="btn" [disabled]="form.invalid">{{ task() ? 'Save changes' : 'Add task' }}</button>
       @if (task()) { <button type="button" class="btn ghost" (click)="cancel.emit()">Cancel</button> }
-      <button type="button" class="btn ghost " (click)="setTitleFromVoice('Buy milk')">Test Voice</button>
+      <button type="button" class="btn ghost" (click)="speech.startListening()">
+         {{ speech.isListening() ? 'Listening...' : 'Test Voice' }}
+      </button>
     </div>
   </form>`
 })
 export class TaskFormComponent {
   private fb = inject(FormBuilder);
+  speech = inject(SpeechService);
   task = input<Task | null>(null);
   save = output<{
   title: string;
@@ -49,6 +53,10 @@ constructor() {
       dueDate: t?.dueDate ?? ''
     });
   });
+  effect(() => {
+  const text = this.speech.finalTranscript();
+  if (text) this.setTitleFromVoice(text);
+});
 }
 /** Voice se aaya FINAL text title box mein daalta hai. User use edit kar sakta hai. */
 setTitleFromVoice(text: string) {
@@ -75,6 +83,7 @@ submit() {
       description: '',
       dueDate: ''
     });
+    this.speech.clearTranscript();
   }
 }
 }
