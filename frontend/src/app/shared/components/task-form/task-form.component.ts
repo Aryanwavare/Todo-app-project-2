@@ -1,15 +1,49 @@
-import { Component, effect, inject, input, output } from '@angular/core';
+import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Task } from '../../../core/models/models';
 
 /** Used for both Add and Edit: pass [task] to edit. */
 @Component({
   selector: 'app-task-form', standalone: true, imports: [ReactiveFormsModule],
+  styles: [`
+    .title-input-row { display: flex; align-items: center; gap: 8px; }
+    .title-input-row input { flex: 1; min-width: 0; }
+    .mic-button {
+      display: grid;
+      place-items: center;
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .mic-button:hover { background: #E7F0EC; color: var(--pine); }
+    .mic-button:focus-visible { outline: 3px solid #8FCBB8; outline-offset: 1px; }
+    .mic-button.is-listening { border-color: var(--brick); background: #F9E3DE; color: var(--brick); }
+  `],
   template: `
   <form class="card" [formGroup]="form" (ngSubmit)="submit()">
     <h2 style="margin-bottom:14px">{{ task() ? 'Edit task' : 'Add task' }}</h2>
     <div class="field"><label for="t">Title</label>
-      <input id="t" formControlName="title" placeholder="e.g. Book dentist appointment">
+      <div class="title-input-row">
+        <input id="t" formControlName="title" placeholder="e.g. Book dentist appointment">
+        <button
+          type="button"
+          class="mic-button"
+          [class.is-listening]="listening()"
+          aria-label="Voice input"
+          [attr.aria-pressed]="listening()"
+          (click)="toggleListening()">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+            <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"></path>
+          </svg>
+        </button>
+      </div>
       @if (form.controls.title.touched && form.controls.title.invalid) { <span class="err">Add a title (max 80 characters).</span> }
     </div>
     <div class="field"><label for="d">Details (optional)</label><textarea id="d" rows="3" formControlName="description"></textarea></div>
@@ -24,7 +58,12 @@ export class TaskFormComponent {
   task = input<Task | null>(null);
   save = output<{ title: string; description: string }>();
   cancel = output<void>();
+  listening = signal(false);
   form = this.fb.nonNullable.group({ title: ['', [Validators.required, Validators.maxLength(80)]], description: [''] });
+
+  toggleListening() {
+    this.listening.update(value => !value);
+  }
 
   constructor() {
     effect(() => { const t = this.task(); this.form.reset({ title: t?.title ?? '', description: t?.description ?? '' }); });
