@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, output } from '@angular/core';
+import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Task } from '../../../core/models/models';
 import { SpeechService } from '../../../core/services/speech.service';
@@ -8,6 +8,54 @@ import { SpeechService } from '../../../core/services/speech.service';
   selector: 'app-task-form',
   standalone: true,
   imports: [ReactiveFormsModule],
+  styles: [`
+    .title-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-input-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mic-button {
+      display: grid;
+      place-items: center;
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .mic-button:hover {
+      background: #E7F0EC;
+      color: var(--pine);
+    }
+
+    .mic-button:focus-visible {
+      outline: 3px solid #8FCBB8;
+      outline-offset: 1px;
+    }
+
+    .mic-button.is-listening {
+      border-color: var(--brick);
+      background: #F9E3DE;
+      color: var(--brick);
+    }
+
+    .listening-status,
+    .voice-error {
+      color: var(--brick);
+      font-size: .85rem;
+    }
+  `],
   template: `
     <form class="card" [formGroup]="form" (ngSubmit)="submit()">
 
@@ -18,12 +66,50 @@ import { SpeechService } from '../../../core/services/speech.service';
       <div class="field">
         <label for="t">Title</label>
 
-        <input
-          id="t"
-          formControlName="title"
-          placeholder="e.g. Book dentist appointment"
-          (input)="onTitleManuallyEdited()"
-        >
+        <div class="title-input-row">
+          <input
+            id="t"
+            formControlName="title"
+            placeholder="e.g. Book dentist appointment"
+            (input)="onTitleManuallyEdited()"
+          >
+
+          <button
+            type="button"
+            class="mic-button"
+            [class.is-listening]="listening()"
+            aria-label="Voice input"
+            [attr.aria-pressed]="listening()"
+            (click)="toggleListening()"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="21"
+              height="21"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+              <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"></path>
+            </svg>
+          </button>
+        </div>
+
+        @if (listening()) {
+          <span class="listening-status" role="status">
+            Listening...
+          </span>
+        }
+
+        @if (voiceError()) {
+          <span class="voice-error" role="alert">
+            {{ voiceError() }}
+          </span>
+        }
 
         @if (form.controls.title.touched && form.controls.title.invalid) {
           <span class="err">
@@ -37,8 +123,8 @@ import { SpeechService } from '../../../core/services/speech.service';
         <textarea
           id="d"
           rows="3"
-          formControlName="description">
-        </textarea>
+          formControlName="description"
+        ></textarea>
       </div>
 
       <div class="field">
@@ -51,7 +137,6 @@ import { SpeechService } from '../../../core/services/speech.service';
       </div>
 
       <div class="row">
-
         <button class="btn" [disabled]="form.invalid">
           {{ task() ? 'Save changes' : 'Add task' }}
         </button>
@@ -60,11 +145,11 @@ import { SpeechService } from '../../../core/services/speech.service';
           <button
             type="button"
             class="btn ghost"
-            (click)="cancelForm()">
+            (click)="cancelTaskEdit()"
+          >
             Cancel
           </button>
         }
-
       </div>
     </form>
   `
@@ -85,8 +170,11 @@ export class TaskFormComponent {
 
   cancel = output<void>();
 
-  // Prevent voice results from overwriting manually typed text.
-  titleEditedManually = false;
+  listening = signal(false);
+  readonly voiceError = signal('');
+
+  // Prevent voice results from overwriting manual edits.
+  private titleEditedManually = false;
 
   form = this.fb.nonNullable.group({
     title: ['', [Validators.required, Validators.maxLength(80)]],
@@ -96,7 +184,7 @@ export class TaskFormComponent {
 
   constructor() {
 
-    // Reset the form when opening Add or Edit.
+    // Reset form when opening Add or Edit.
     effect(() => {
       const t = this.task();
 
@@ -110,7 +198,7 @@ export class TaskFormComponent {
       });
     });
 
-    // Put recognized speech into the title field.
+    // Update title from recognized speech.
     effect(() => {
       const text = this.speech.finalTranscript();
 
@@ -118,11 +206,31 @@ export class TaskFormComponent {
         this.setTitleFromVoice(text);
       }
     });
+
+    // Update microphone status and display errors.
+    effect(() => {
+      this.listening.set(this.speech.isListening());
+
+      const error = this.speech.error();
+
+      const messages: Record<string, string> = {
+        'unsupported-browser': 'Voice input is not supported by this browser.',
+        'permission-denied': 'Microphone permission was denied.',
+        'no-speech': 'No speech was detected. Please try again.',
+        'microphone-unavailable': 'No microphone is available.',
+        'network': 'Voice recognition could not connect to the network.',
+        'recognition-aborted': 'Voice recognition was stopped.',
+        'recognition-error': 'Could not start voice recognition.'
+      };
+
+      this.voiceError.set(
+        error ? messages[error] || 'Voice recognition failed.' : ''
+      );
+    });
   }
 
   // Start or stop voice recognition.
   toggleListening(): void {
-
     if (this.speech.isListening()) {
       this.speech.stopListening();
       return;
@@ -132,12 +240,12 @@ export class TaskFormComponent {
     this.speech.startListening();
   }
 
-  // Detect when the user manually edits the title.
+  // Detect manual title editing.
   onTitleManuallyEdited(): void {
     this.titleEditedManually = true;
   }
 
-  // Set voice transcript in the title field.
+  // Put recognized speech into the title field.
   setTitleFromVoice(text: string): void {
     const clean = text.trim().slice(0, 80);
 
@@ -148,8 +256,8 @@ export class TaskFormComponent {
     this.form.controls.title.markAsTouched();
   }
 
-  // Cancel the form and clear voice data.
-  cancelForm(): void {
+  // Cancel and clear voice data.
+  cancelTaskEdit(): void {
     this.titleEditedManually = true;
     this.speech.stopAndClearTranscript();
     this.cancel.emit();
@@ -157,12 +265,10 @@ export class TaskFormComponent {
 
   // Save task.
   submit(): void {
-
     if (this.form.invalid) return;
 
     const value = this.form.getRawValue();
 
-    // Prevent any late speech result from changing the form.
     this.titleEditedManually = true;
     this.speech.stopAndClearTranscript();
 
@@ -172,7 +278,6 @@ export class TaskFormComponent {
       dueDate: value.dueDate || null
     });
 
-    // Reset only after adding a new task.
     if (!this.task()) {
       this.form.reset({
         title: '',
