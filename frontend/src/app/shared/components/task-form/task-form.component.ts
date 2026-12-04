@@ -1,13 +1,22 @@
-import { Component, effect, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked
+} from '@angular/core';
+
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Task } from '../../../core/models/models';
 import { SpeechService } from '../../../core/services/speech.service';
 
-/** Used for both Add and Edit: pass [task] to edit. */
 @Component({
   selector: 'app-task-form',
   standalone: true,
   imports: [ReactiveFormsModule],
+
   styles: [`
     .title-input-row {
       display: flex;
@@ -39,11 +48,6 @@ import { SpeechService } from '../../../core/services/speech.service';
       color: var(--pine);
     }
 
-    .mic-button:focus-visible {
-      outline: 3px solid #8FCBB8;
-      outline-offset: 1px;
-    }
-
     .mic-button.is-listening {
       border-color: var(--brick);
       background: #F9E3DE;
@@ -56,6 +60,7 @@ import { SpeechService } from '../../../core/services/speech.service';
       font-size: .85rem;
     }
   `],
+
   template: `
     <form class="card" [formGroup]="form" (ngSubmit)="submit()">
 
@@ -151,11 +156,12 @@ import { SpeechService } from '../../../core/services/speech.service';
           </button>
         }
       </div>
+
     </form>
   `
 })
-export class TaskFormComponent {
 
+export class TaskFormComponent {
   private fb = inject(FormBuilder);
 
   readonly speech = inject(SpeechService);
@@ -173,7 +179,6 @@ export class TaskFormComponent {
   listening = signal(false);
   readonly voiceError = signal('');
 
-  // Prevent voice results from overwriting manual edits.
   private titleEditedManually = false;
 
   form = this.fb.nonNullable.group({
@@ -184,30 +189,33 @@ export class TaskFormComponent {
 
   constructor() {
 
-    // Reset form when opening Add or Edit.
+    // One effect to reset the form when the task changes.
     effect(() => {
-      const t = this.task();
+      const currentTask = this.task();
 
       this.titleEditedManually = false;
-      this.speech.stopAndClearTranscript();
+
+      untracked(() => {
+        this.speech.stopAndClearTranscript();
+      });
 
       this.form.reset({
-        title: t?.title ?? '',
-        description: t?.description ?? '',
-        dueDate: t?.dueDate ?? ''
+        title: currentTask?.title ?? '',
+        description: currentTask?.description ?? '',
+        dueDate: currentTask?.dueDate ?? ''
       });
     });
 
-    // Update title from recognized speech.
+    // Update title from speech without overwriting manual edits.
     effect(() => {
-      const text = this.speech.finalTranscript();
+      const transcript = this.speech.finalTranscript();
 
-      if (text && !this.titleEditedManually) {
-        this.setTitleFromVoice(text);
+      if (transcript && !this.titleEditedManually) {
+        this.setTitleFromVoice(transcript);
       }
     });
 
-    // Update microphone status and display errors.
+    // Update microphone status and error messages.
     effect(() => {
       this.listening.set(this.speech.isListening());
 
@@ -229,7 +237,6 @@ export class TaskFormComponent {
     });
   }
 
-  // Start or stop voice recognition.
   toggleListening(): void {
     if (this.speech.isListening()) {
       this.speech.stopListening();
@@ -240,12 +247,10 @@ export class TaskFormComponent {
     this.speech.startListening();
   }
 
-  // Detect manual title editing.
   onTitleManuallyEdited(): void {
     this.titleEditedManually = true;
   }
 
-  // Put recognized speech into the title field.
   setTitleFromVoice(text: string): void {
     const clean = text.trim().slice(0, 80);
 
@@ -256,19 +261,18 @@ export class TaskFormComponent {
     this.form.controls.title.markAsTouched();
   }
 
-  // Cancel and clear voice data.
   cancelTaskEdit(): void {
     this.titleEditedManually = true;
     this.speech.stopAndClearTranscript();
     this.cancel.emit();
   }
 
-  // Save task.
   submit(): void {
     if (this.form.invalid) return;
 
     const value = this.form.getRawValue();
 
+    // Protect the title and stop speech before saving.
     this.titleEditedManually = true;
     this.speech.stopAndClearTranscript();
 
