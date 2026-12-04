@@ -379,14 +379,23 @@ export class UserDashboardComponent  implements OnInit{
       : `No ${this.filter()} tasks.`
   );
 
-  onSave(v: { title: string; description: string }) {
+  onSave(v: {
+    title: string;
+    description: string;
+    dueDate: string | null;
+  }) {
     const e = this.editing();
 
     if (e) {
       this.tasks.update(e.id, v);
       this.editing.set(null);
     } else {
-      this.tasks.add(this.auth.currentUser()!.id, v.title, v.description);
+      this.tasks.add(
+        this.auth.currentUser()!.id,
+        v.title,
+        v.description,
+        v.dueDate
+      );
     }
   }
 

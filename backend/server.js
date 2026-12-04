@@ -2,12 +2,24 @@
 require("dotenv").config();
 
 const express = require("express");
+require("dotenv").config();
+
+const { GoogleGenAI } = require("@google/genai");
+const Groq = require("groq-sdk");
+const gemini = new GoogleGenAI({
+    apiKey: process.env.GEMINI_API_KEY
+});
+
+const groq = new Groq({
+    apiKey: process.env.GROQ_API_KEY
+});
 const cors = require("cors");
 const helmet = require("helmet");
 
 const pool = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
-
+const geminiRoutes = require("./routes/geminiRoutes");
+const groqRoutes = require("./routes/groqRoutes");
 const app = express();
 
 app.use(helmet());
@@ -54,7 +66,8 @@ app.get("/api/health/db", async (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
-
+app.use("/api/gemini", geminiRoutes);
+app.use("/api/groq", groqRoutes);
 app.use((req, res) => {
   res.status(404).json({
     message: "Route not found.",
