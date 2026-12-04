@@ -1,6 +1,7 @@
 import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Task } from '../../../core/models/models';
+import { SpeechService } from '../../../core/services/speech.service';
 
 /** Used for both Add and Edit: pass [task] to edit. */
 @Component({
@@ -24,6 +25,8 @@ import { Task } from '../../../core/models/models';
     .mic-button:hover { background: #E7F0EC; color: var(--pine); }
     .mic-button:focus-visible { outline: 3px solid #8FCBB8; outline-offset: 1px; }
     .mic-button.is-listening { border-color: var(--brick); background: #F9E3DE; color: var(--brick); }
+    .listening-status { color: var(--brick); font-size: .85rem; }
+    .voice-error { color: var(--brick); font-size: .85rem; }
   `],
   template: `
   <form class="card" [formGroup]="form" (ngSubmit)="submit()">
@@ -44,6 +47,8 @@ import { Task } from '../../../core/models/models';
           </svg>
         </button>
       </div>
+      @if (speech.isListening()) { <span class="listening-status" role="status">Listening...</span> }
+      @if (voiceError()) { <span class="voice-error" role="alert">{{ voiceError() }}</span> }
       @if (form.controls.title.touched && form.controls.title.invalid) { <span class="err">Add a title (max 80 characters).</span> }
     </div>
     <div class="field"><label for="d">Details (optional)</label><textarea id="d" rows="3" formControlName="description"></textarea></div>
@@ -55,22 +60,55 @@ import { Task } from '../../../core/models/models';
 })
 export class TaskFormComponent {
   private fb = inject(FormBuilder);
+  readonly speech = inject(SpeechService);
   task = input<Task | null>(null);
   save = output<{ title: string; description: string }>();
   cancel = output<void>();
   listening = signal(false);
+  readonly voiceError = signal('');
   form = this.fb.nonNullable.group({ title: ['', [Validators.required, Validators.maxLength(80)]], description: [''] });
 
   toggleListening() {
-    this.listening.update(value => !value);
+    if (this.speech.isListening()) {
+      this.speech.stopListening();
+      this.listening.set(false);
+      return;
+    }
+
+    this.speech.startListening();
+    this.listening.set(this.speech.isListening());
   }
 
   constructor() {
     effect(() => { const t = this.task(); this.form.reset({ title: t?.title ?? '', description: t?.description ?? '' }); });
+    effect(() => {
+      const text = this.speech.finalTranscript();
+      if (text) {
+        this.form.controls.title.setValue(text.trim().slice(0, 80));
+        this.form.controls.title.markAsDirty();
+      }
+    });
+    effect(() => {
+      this.listening.set(this.speech.isListening());
+      const error = this.speech.error();
+      const messages: Record<string, string> = {
+        'unsupported-browser': 'Voice input is not supported by this browser.',
+        'permission-denied': 'Microphone permission was denied.',
+        'no-speech': 'No speech was detected. Please try again.',
+        'microphone-unavailable': 'No microphone is available.',
+        'network': 'Voice recognition could not connect to the network.',
+        'recognition-aborted': 'Voice recognition was stopped.',
+        'recognition-error': 'Could not start voice recognition.'
+      };
+      this.voiceError.set(error ? messages[error] || 'Voice recognition failed.' : '');
+    });
   }
   submit() {
     if (this.form.invalid) return;
     this.save.emit(this.form.getRawValue());
-    if (!this.task()) this.form.reset({ title: '', description: '' });
+    if (!this.task()) {
+      this.form.reset({ title: '', description: '' });
+      this.speech.clearTranscript();
+    }
   }
 }
