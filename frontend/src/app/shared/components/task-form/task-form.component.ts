@@ -107,6 +107,7 @@ export class TaskFormComponent {
         dueDate: t?.dueDate ?? ''
       });
     });
+
     effect(() => {
       const text = this.speech.finalTranscript();
       if (text) {
@@ -121,6 +122,7 @@ export class TaskFormComponent {
         }
       }
     });
+
     effect(() => {
       this.listening.set(this.speech.isListening());
       const error = this.speech.error();
@@ -145,14 +147,20 @@ export class TaskFormComponent {
 
   submit() {
     if (this.form.invalid) return;
+
     const value = this.form.getRawValue();
     this.save.emit({
       title: value.title,
       description: value.description,
       dueDate: value.dueDate || null
     });
+
     if (!this.task()) {
-      this.form.reset({ title: '', description: '', dueDate: '' });
+      this.form.reset({
+        title: '',
+        description: '',
+        dueDate: ''
+      });
       this.speech.clearTranscript();
     }
   }

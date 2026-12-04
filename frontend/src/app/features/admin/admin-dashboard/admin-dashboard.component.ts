@@ -232,7 +232,7 @@ type Tab = 'overview' | 'users' | 'tasks';
                           <div class="actions">
                             <button
                               class="action-btn toggle-btn"
-                              (click)="toggleUser(user.id, user.active)">
+                              (click)="toggleUser(user.id, user.active ?? false)">
                               {{ user.active ? 'Disable' : 'Enable' }}
                             </button>
 

@@ -51,7 +51,9 @@ export class SpeechService {
 
   startListening(): void {
     const speechWindow = window as SpeechWindow;
-    const Recognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+    const Recognition =
+      speechWindow.SpeechRecognition ||
+      speechWindow.webkitSpeechRecognition;
 
     if (!Recognition) {
       this.error.set('unsupported-browser');
@@ -59,7 +61,9 @@ export class SpeechService {
       return;
     }
 
-    if (this.isListening()) return;
+    if (this.isListening()) {
+      return;
+    }
 
     this.error.set(null);
     this.finalTranscript.set('');
@@ -68,19 +72,26 @@ export class SpeechService {
     this.recognition.continuous = true;
     this.recognition.interimResults = true;
 
-    this.recognition.onstart = () => this.isListening.set(true);
-    this.recognition.onend = () => this.isListening.set(false);
+    this.recognition.onstart = () => {
+      this.isListening.set(true);
+    };
 
     this.recognition.onresult = (event: SpeechRecognitionEvent) => {
-      let transcript = '';
+      let newTranscript = '';
 
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const result = event.results[i];
-        if (result.isFinal) transcript += result[0].transcript;
+
+        if (result.isFinal) {
+          newTranscript += result[0].transcript;
+        }
       }
 
-      if (transcript.trim()) {
-        this.finalTranscript.set(`${this.finalTranscript()} ${transcript}`.trim());
+      if (newTranscript.trim()) {
+        const existing = this.finalTranscript();
+        this.finalTranscript.set(
+          `${existing} ${newTranscript}`.trim()
+        );
       }
     };
 
@@ -94,7 +105,14 @@ export class SpeechService {
         'aborted': 'recognition-aborted'
       };
 
-      this.error.set(errorMap[event.error] || 'recognition-error');
+      this.error.set(
+        errorMap[event.error] || 'recognition-error'
+      );
+
+      this.isListening.set(false);
+    };
+
+    this.recognition.onend = () => {
       this.isListening.set(false);
     };
 
@@ -107,7 +125,9 @@ export class SpeechService {
   }
 
   stopListening(): void {
-    if (this.recognition && this.isListening()) this.recognition.stop();
+    if (this.recognition && this.isListening()) {
+      this.recognition.stop();
+    }
   }
 
   clearTranscript(): void {
