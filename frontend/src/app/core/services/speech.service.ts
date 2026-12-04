@@ -111,6 +111,17 @@ export class SpeechService {
   }
 
   clearTranscript(): void {
+    if (this.recognition) {
+      const recognition = this.recognition;
+      this.recognition = null;
+      recognition.onstart = null;
+      recognition.onend = null;
+      recognition.onerror = null;
+      recognition.onresult = null;
+      recognition.abort();
+    }
+
+    this.isListening.set(false);
     this.finalTranscript.set('');
     this.error.set(null);
   }

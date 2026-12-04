@@ -54,7 +54,7 @@ import { SpeechService } from '../../../core/services/speech.service';
     <div class="field"><label for="d">Details (optional)</label><textarea id="d" rows="3" formControlName="description"></textarea></div>
     <div class="row">
       <button class="btn" [disabled]="form.invalid">{{ task() ? 'Save changes' : 'Add task' }}</button>
-      @if (task()) { <button type="button" class="btn ghost" (click)="cancel.emit()">Cancel</button> }
+      @if (task()) { <button type="button" class="btn ghost" (click)="cancelTaskEdit()">Cancel</button> }
     </div>
   </form>`
 })
@@ -67,6 +67,8 @@ export class TaskFormComponent {
   listening = signal(false);
   readonly voiceError = signal('');
   form = this.fb.nonNullable.group({ title: ['', [Validators.required, Validators.maxLength(80)]], description: [''] });
+  private titleAtSpeechStart = '';
+  private lastAppliedSpeechTitle: string | null = null;
 
   toggleListening() {
     if (this.speech.isListening()) {
@@ -75,17 +77,32 @@ export class TaskFormComponent {
       return;
     }
 
+    this.titleAtSpeechStart = this.form.controls.title.value;
+    this.lastAppliedSpeechTitle = null;
     this.speech.startListening();
     this.listening.set(this.speech.isListening());
   }
 
   constructor() {
-    effect(() => { const t = this.task(); this.form.reset({ title: t?.title ?? '', description: t?.description ?? '' }); });
+    effect(() => {
+      const t = this.task();
+      this.speech.clearTranscript();
+      this.titleAtSpeechStart = t?.title ?? '';
+      this.lastAppliedSpeechTitle = null;
+      this.form.reset({ title: t?.title ?? '', description: t?.description ?? '' });
+    });
     effect(() => {
       const text = this.speech.finalTranscript();
       if (text) {
-        this.form.controls.title.setValue(text.trim().slice(0, 80));
-        this.form.controls.title.markAsDirty();
+        const titleControl = this.form.controls.title;
+        const expectedTitle = this.lastAppliedSpeechTitle ?? this.titleAtSpeechStart;
+
+        if (titleControl.value === expectedTitle) {
+          const voiceTitle = text.trim().slice(0, 80);
+          titleControl.setValue(voiceTitle);
+          titleControl.markAsDirty();
+          this.lastAppliedSpeechTitle = voiceTitle;
+        }
       }
     });
     effect(() => {
@@ -103,6 +120,13 @@ export class TaskFormComponent {
       this.voiceError.set(error ? messages[error] || 'Voice recognition failed.' : '');
     });
   }
+
+  cancelTaskEdit() {
+    this.speech.clearTranscript();
+    this.lastAppliedSpeechTitle = null;
+    this.cancel.emit();
+  }
+
   submit() {
     if (this.form.invalid) return;
     this.save.emit(this.form.getRawValue());
