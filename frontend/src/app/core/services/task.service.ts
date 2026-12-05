@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { AuthService } from './auth.service';
 import { Task } from '../models/models';
+import { EMPTY, Observable, catchError, map, tap } from 'rxjs';
 
 const API = 'http://localhost:3000/api/tasks';
 
@@ -39,6 +40,10 @@ export class TaskService {
       void this.router.navigate(['/login']);
       return;
     }
+    if (err?.status === 0) {
+      this.error.set('Cannot connect to the Tasks API at localhost:3000. Start it with "npm run tasks" after configuring todo-api/.env and PostgreSQL.');
+      return;
+    }
     this.error.set(err?.error?.error || fallback);
   }
 
@@ -54,16 +59,20 @@ export class TaskService {
 
   forUser(userId: string) { return this._tasks().filter(t => t.userId === userId); }
 
-  add(userId: string, title: string, description: string, dueDate: string | null) {
+  add(userId: string, title: string, description: string, dueDate: string | null): Observable<void> {
     this.error.set('');
-    this.http.post<any>(API, {
-  title,
-  description,
-  due_date: dueDate
-}).subscribe({
-      next: created => this._tasks.set([this.toTask(created, userId), ...this._tasks()]),
-      error: err => this.fail(err, 'Could not add task'),
-    });
+    return this.http.post<any>(API, {
+      title,
+      description,
+      due_date: dueDate
+    }).pipe(
+      tap(created => this._tasks.set([this.toTask(created, userId), ...this._tasks()])),
+      map(() => undefined),
+      catchError(err => {
+        this.fail(err, 'Could not add task');
+        return EMPTY;
+      })
+    );
   }
 
   update(id: string, patch: Partial<Pick<Task, 'title' | 'description' | 'dueDate'>>) {

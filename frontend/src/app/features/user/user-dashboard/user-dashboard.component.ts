@@ -73,10 +73,14 @@ import { TaskListComponent } from '../../../shared/components/task-list/task-lis
 
           <app-task-form
             [task]="editing()"
+            [saveVersion]="saveVersion()"
             (save)="onSave($event)"
             (cancel)="editing.set(null)"
           />
         </section>
+        @if (tasks.error()) {
+          <p class="api-error" role="alert">{{ tasks.error() }}</p>
+        }
 
         <!-- Task List -->
         <section class="task-list-section">
@@ -247,6 +251,12 @@ import { TaskListComponent } from '../../../shared/components/task-list/task-lis
       box-shadow: 0 8px 28px #362b6f08;
     }
 
+    .api-error {
+      margin: -16px 0 24px;
+      color: #a13e32;
+      font-size: 14px;
+    }
+
     .tabs {
       display: flex;
       align-items: center;
@@ -354,6 +364,7 @@ export class UserDashboardComponent  implements OnInit{
   filters: Filter[] = ['all', 'pending', 'completed'];
   filter = signal<Filter>('all');
   editing = signal<Task | null>(null);
+  saveVersion = signal(0);
   ngOnInit() {
     const user = this.auth.currentUser();
     if (user) this.tasks.load(user.id);
@@ -395,7 +406,7 @@ export class UserDashboardComponent  implements OnInit{
         v.title,
         v.description,
         v.dueDate
-      );
+      ).subscribe(() => this.saveVersion.update(version => version + 1));
     }
   }
 

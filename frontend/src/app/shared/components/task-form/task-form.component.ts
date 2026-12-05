@@ -27,6 +27,7 @@ import { SpeechService } from '../../../core/services/speech.service';
     .mic-button.is-listening { border-color: var(--brick); background: #F9E3DE; color: var(--brick); }
     .listening-status { color: var(--brick); font-size: .85rem; }
     .voice-error { color: var(--brick); font-size: .85rem; }
+    .voice-help { color: var(--muted); font-size: .8rem; }
   `],
   template: `
   <form class="card" [formGroup]="form" (ngSubmit)="submit()">
@@ -48,7 +49,8 @@ import { SpeechService } from '../../../core/services/speech.service';
         </button>
       </div>
       @if (speech.isListening()) { <span class="listening-status" role="status">Listening...</span> }
-      @if (voiceError()) { <span class="voice-error" role="alert">{{ voiceError() }}</span> }
+      @if (voiceError()) { <span class="voice-error" role="status" aria-live="polite">{{ voiceError() }}</span> }
+      <span class="voice-help">Voice input is optional. You can always type your title.</span>
       @if (form.controls.title.touched && form.controls.title.invalid) { <span class="err">Add a title (max 80 characters).</span> }
     </div>
     <div class="field"><label for="d">Details (optional)</label><textarea id="d" rows="3" formControlName="description"></textarea></div>
@@ -66,6 +68,7 @@ export class TaskFormComponent {
   private fb = inject(FormBuilder);
   readonly speech = inject(SpeechService);
   task = input<Task | null>(null);
+  saveVersion = input(0);
   save = output<{
   title: string;
   description: string;
@@ -81,6 +84,7 @@ export class TaskFormComponent {
   });
   private titleAtSpeechStart = '';
   private lastAppliedSpeechTitle: string | null = null;
+  private lastSaveVersion = 0;
 
   toggleListening() {
     if (this.speech.isListening()) {
@@ -109,6 +113,15 @@ export class TaskFormComponent {
     });
 
     effect(() => {
+      const version = this.saveVersion();
+      if (version > this.lastSaveVersion) {
+        this.lastSaveVersion = version;
+        this.form.reset({ title: '', description: '', dueDate: '' });
+        this.speech.clearTranscript();
+      }
+    });
+
+    effect(() => {
       const text = this.speech.finalTranscript();
       if (text) {
         const titleControl = this.form.controls.title;
@@ -127,13 +140,13 @@ export class TaskFormComponent {
       this.listening.set(this.speech.isListening());
       const error = this.speech.error();
       const messages: Record<string, string> = {
-        'unsupported-browser': 'Voice input is not supported by this browser.',
-        'permission-denied': 'Microphone permission was denied.',
-        'no-speech': 'No speech was detected. Please try again.',
-        'microphone-unavailable': 'No microphone is available.',
-        'network': 'Voice recognition could not connect to the network.',
-        'recognition-aborted': 'Voice recognition was stopped.',
-        'recognition-error': 'Could not start voice recognition.'
+        'unsupported-browser': 'Voice input is not available in this browser. You can still type your title.',
+        'permission-denied': 'Microphone access is blocked. Allow microphone access for this site in your browser settings, or type your title.',
+        'no-speech': 'I did not hear anything. Check your microphone and try again, or type your title.',
+        'microphone-unavailable': 'No microphone was found. Connect a microphone or type your title.',
+        'network': 'Your browser could not reach its speech service. Check your internet connection, or type your title.',
+        'recognition-aborted': 'Voice input stopped. Try again, or type your title.',
+        'recognition-error': 'Voice input could not start. You can still type your title.'
       };
       this.voiceError.set(error ? messages[error] || 'Voice recognition failed.' : '');
     });
@@ -154,14 +167,5 @@ export class TaskFormComponent {
       description: value.description,
       dueDate: value.dueDate || null
     });
-
-    if (!this.task()) {
-      this.form.reset({
-        title: '',
-        description: '',
-        dueDate: ''
-      });
-      this.speech.clearTranscript();
-    }
   }
 }

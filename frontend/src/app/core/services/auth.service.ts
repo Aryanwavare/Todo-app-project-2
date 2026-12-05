@@ -48,10 +48,17 @@ export class AuthService {
 }
   private persist(list: User[]) { this._users.set(list); localStorage.setItem(USERS, JSON.stringify(list)); }
 
+  private requestError(err: any, fallback: string): string {
+    if (err?.status === 0) {
+      return 'Cannot connect to the authentication server. Start the app with "npm run dev" from the project root and try again.';
+    }
+    return err?.error?.message || fallback;
+  }
+
   register(name: string, email: string, password: string): Observable<string | null> {
   return this.http.post(`${API}/register`, { name, email, password }).pipe(
     map(() => null),
-    catchError(err => of(err.error?.message || 'Registration failed. Is the auth server running?'))
+    catchError(err => of(this.requestError(err, 'Registration failed. Please try again.')))
   );
 }
 
@@ -68,7 +75,7 @@ login(email: string, password: string): Observable<{ error?: string; user?: User
       this._session.set(user.id);
       return { user };
     }),
-    catchError(err => of({ error: err.error?.message || 'Login failed. Is the auth server running?' }))
+    catchError(err => of({ error: this.requestError(err, 'Login failed. Please try again.') }))
   );
 }
   logout() { this._session.set(null); localStorage.removeItem(SESSION); localStorage.removeItem(TOKEN); }

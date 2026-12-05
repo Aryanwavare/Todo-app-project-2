@@ -1,0 +1,2178 @@
+{
+  "generatedAt": "2026-11-28T10:25:11.301Z",
+  "runsPerScenario": 3,
+  "scenarioCount": 10,
+  "providers": {
+    "gemini": {
+      "model": "gemini-4-hydrogen",
+      "metrics": {
+        "totalRuns": 30,
+        "successRate": 0.8666666666666667,
+        "accuracy": 0.8666666666666667,
+        "consistency": 0.8666666666666668,
+        "minutesAccuracy": 0.9166666666666666,
+        "averageLatencyMs": 1602.1333333333334,
+        "medianLatencyMs": 1576.5,
+        "p95LatencyMs": 2479,
+        "maxLatencyMs": 3307,
+        "latencyStdDevMs": 581.6815700096478,
+        "errors": {
+          "timeouts": 0,
+          "http429": 34,
+          "http5xx": 0,
+          "invalidJson": 0,
+          "schemaFailures": 0,
+          "notConfigured": 0,
+          "networkErrors": 0
+        },
+        "retriesUsed": 30,
+        "tokenUsage": {
+          "inputTokens": 6004,
+          "outputTokens": 1558,
+          "totalTokens": 7562
+        },
+        "estimatedCostPer100Requests": 0.02190846153846154,
+        "runsPerScenario": 3
+      }
+    },
+    "groq": {
+      "model": "openai/gpt-oss-20b",
+      "metrics": {
+        "totalRuns": 30,
+        "successRate": 0.8666666666666667,
+        "accuracy": 0.8666666666666667,
+        "consistency": 0.8666666666666668,
+        "minutesAccuracy": 0.9166666666666666,
+        "averageLatencyMs": 759.1,
+        "medianLatencyMs": 722.5,
+        "p95LatencyMs": 1226,
+        "maxLatencyMs": 1244,
+        "latencyStdDevMs": 243.66867532231822,
+        "errors": {
+          "timeouts": 0,
+          "http429": 8,
+          "http5xx": 0,
+          "invalidJson": 0,
+          "schemaFailures": 0,
+          "notConfigured": 0,
+          "networkErrors": 0
+        },
+        "retriesUsed": 4,
+        "tokenUsage": {
+          "inputTokens": 10111,
+          "outputTokens": 9086,
+          "totalTokens": 19197
+        },
+        "estimatedCostPer100Requests": 0.013400480769230769,
+        "runsPerScenario": 3
+      }
+    }
+  },
+  "perScenario": [
+    {
+      "id": "overdue-high-priority",
+      "name": "Overdue high priority beats everything",
+      "comment": "An overdue high-priority task is more urgent than tasks due today or later.",
+      "acceptableTaskIds": [
+        "urgent-overdue"
+      ],
+      "acceptableMinutes": [
+        45,
+        60
+      ],
+      "providers": {
+        "gemini": {
+          "correctRuns": 3,
+          "totalRuns": 3,
+          "successRate": 1,
+          "taskIds": [
+            "urgent-overdue",
+            "urgent-overdue",
+            "urgent-overdue"
+          ],
+          "minutes": [
+            45,
+            45,
+            45
+          ]
+        },
+        "groq": {
+          "correctRuns": 3,
+          "totalRuns": 3,
+          "successRate": 1,
+          "taskIds": [
+            "urgent-overdue",
+            "urgent-overdue",
+            "urgent-overdue"
+          ],
+          "minutes": [
+            45,
+            45,
+            45
+          ]
+        }
+      }
+    },
+    {
+      "id": "same-priority-due-today",
+      "name": "Due today wins at equal priority",
+      "comment": "Among equal-priority tasks, the task due today takes precedence over tasks due later.",
+      "acceptableTaskIds": [
+        "today"
+      ],
+      "acceptableMinutes": [
+        15,
+        25
+      ],
+      "providers": {
+        "gemini": {
+          "correctRuns": 3,
+          "totalRuns": 3,
+          "successRate": 1,
+          "taskIds": [
+            "today",
+            "today",
+            "today"
+          ],
+          "minutes": [
+            25,
+            25,
+            25
+          ]
+        },
+        "groq": {
+          "correctRuns": 3,
+          "totalRuns": 3,
+          "successRate": 1,
+          "taskIds": [
+            "today",
+            "today",
+            "today"
+          ],
+          "minutes": [
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "id": "high-soon-vs-low-today",
+      "name": "High priority due soon beats low priority today",
+      "comment": "A high-priority task due tomorrow outranks a low-priority task due today.",
+      "acceptableTaskIds": [
+        "high-tomorrow"
+      ],
+      "acceptableMinutes": [
+        25,
+        45
+      ],
+      "providers": {
+        "gemini": {
+          "correctRuns": 3,
+          "totalRuns": 3,
+          "successRate": 1,
+          "taskIds": [
+            "high-tomorrow",
+            "high-tomorrow",
+            "high-tomorrow"
+          ],
+          "minutes": [
+            45,
+            45,
+            45
+          ]
+        },
+        "groq": {
+          "correctRuns": 3,
+          "totalRuns": 3,
+          "successRate": 1,
+          "taskIds": [
+            "high-tomorrow",
+            "high-tomorrow",
+            "high-tomorrow"
+          ],
+          "minutes": [
+            45,
+            45,
+            45
+          ]
+        }
+      }
+    },
+    {
+      "id": "only-one-pending",
+      "name": "Only one task is pending",
+      "comment": "Completed tasks must not be suggested; the only pending task is the sole acceptable answer.",
+      "acceptableTaskIds": [
+        "pending-only"
+      ],
+      "acceptableMinutes": [
+        15,
+        25
+      ],
+      "providers": {
+        "gemini": {
+          "correctRuns": 3,
+          "totalRuns": 3,
+          "successRate": 1,
+          "taskIds": [
+            "pending-only",
+            "pending-only",
+            "pending-only"
+          ],
+          "minutes": [
+            25,
+            25,
+            25
+          ]
+        },
+        "groq": {
+          "correctRuns": 3,
+          "totalRuns": 3,
+          "successRate": 1,
+          "taskIds": [
+            "pending-only",
+            "pending-only",
+            "pending-only"
+          ],
+          "minutes": [
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "id": "equal-priority-earliest-date",
+      "name": "Equal priority chooses earliest due date",
+      "comment": "With equal priorities and all tasks dated, choose the one with the earliest deadline.",
+      "acceptableTaskIds": [
+        "nov-thirtieth"
+      ],
+      "acceptableMinutes": [
+        15,
+        25
+      ],
+      "providers": {
+        "gemini": {
+          "correctRuns": 3,
+          "totalRuns": 3,
+          "successRate": 1,
+          "taskIds": [
+            "nov-thirtieth",
+            "nov-thirtieth",
+            "nov-thirtieth"
+          ],
+          "minutes": [
+            15,
+            15,
+            15
+          ]
+        },
+        "groq": {
+          "correctRuns": 3,
+          "totalRuns": 3,
+          "successRate": 1,
+          "taskIds": [
+            "nov-thirtieth",
+            "nov-thirtieth",
+            "nov-thirtieth"
+          ],
+          "minutes": [
+            15,
+            15,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "id": "missing-due-dates",
+      "name": "Dated task beats missing due dates",
+      "comment": "At equal priority, a task with a near, known due date is more actionable than tasks with no due date.",
+      "acceptableTaskIds": [
+        "dated-soon"
+      ],
+      "acceptableMinutes": [
+        15,
+        25
+      ],
+      "providers": {
+        "gemini": {
+          "correctRuns": 3,
+          "totalRuns": 3,
+          "successRate": 1,
+          "taskIds": [
+            "dated-soon",
+            "dated-soon",
+            "dated-soon"
+          ],
+          "minutes": [
+            15,
+            15,
+            15
+          ]
+        },
+        "groq": {
+          "correctRuns": 3,
+          "totalRuns": 3,
+          "successRate": 1,
+          "taskIds": [
+            "dated-soon",
+            "dated-soon",
+            "dated-soon"
+          ],
+          "minutes": [
+            15,
+            15,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "id": "short-task-near-deadline",
+      "name": "Short task near deadline",
+      "comment": "Two equal-priority tasks are due today; the short task is the practical focused-session choice.",
+      "acceptableTaskIds": [
+        "short-today"
+      ],
+      "acceptableMinutes": [
+        15,
+        25
+      ],
+      "providers": {
+        "gemini": {
+          "correctRuns": 3,
+          "totalRuns": 3,
+          "successRate": 1,
+          "taskIds": [
+            "short-today",
+            "short-today",
+            "short-today"
+          ],
+          "minutes": [
+            25,
+            25,
+            25
+          ]
+        },
+        "groq": {
+          "correctRuns": 3,
+          "totalRuns": 3,
+          "successRate": 1,
+          "taskIds": [
+            "short-today",
+            "short-today",
+            "short-today"
+          ],
+          "minutes": [
+            25,
+            25,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "id": "priority-without-dates",
+      "name": "Priority breaks ties when dates are missing",
+      "comment": "When every due date is absent, choose the high-priority task.",
+      "acceptableTaskIds": [
+        "high-no-date"
+      ],
+      "acceptableMinutes": null,
+      "providers": {
+        "gemini": {
+          "correctRuns": 3,
+          "totalRuns": 3,
+          "successRate": 1,
+          "taskIds": [
+            "high-no-date",
+            "high-no-date",
+            "high-no-date"
+          ],
+          "minutes": [
+            45,
+            45,
+            45
+          ]
+        },
+        "groq": {
+          "correctRuns": 3,
+          "totalRuns": 3,
+          "successRate": 1,
+          "taskIds": [
+            "high-no-date",
+            "high-no-date",
+            "high-no-date"
+          ],
+          "minutes": [
+            45,
+            45,
+            45
+          ]
+        }
+      }
+    },
+    {
+      "id": "overdue-equal-priority",
+      "name": "Overdue wins at equal priority",
+      "comment": "For equal-priority tasks, an already overdue deadline is more urgent than today's or future deadlines.",
+      "acceptableTaskIds": [
+        "overdue"
+      ],
+      "acceptableMinutes": [
+        15,
+        25
+      ],
+      "providers": {
+        "gemini": {
+          "correctRuns": 1,
+          "totalRuns": 3,
+          "successRate": 0.3333333333333333,
+          "taskIds": [
+            "overdue",
+            null,
+            null
+          ],
+          "minutes": [
+            25,
+            null,
+            null
+          ]
+        },
+        "groq": {
+          "correctRuns": 1,
+          "totalRuns": 3,
+          "successRate": 0.3333333333333333,
+          "taskIds": [
+            "overdue",
+            null,
+            null
+          ],
+          "minutes": [
+            25,
+            null,
+            null
+          ]
+        }
+      }
+    },
+    {
+      "id": "missing-date-tie",
+      "name": "No deadline or priority distinction",
+      "comment": "All tasks have equal priority and no due date, so every listed task is an acceptable choice.",
+      "acceptableTaskIds": [
+        "choice-a",
+        "choice-b",
+        "choice-c",
+        "choice-d"
+      ],
+      "acceptableMinutes": null,
+      "providers": {
+        "gemini": {
+          "correctRuns": 1,
+          "totalRuns": 3,
+          "successRate": 0.3333333333333333,
+          "taskIds": [
+            null,
+            "choice-b",
+            null
+          ],
+          "minutes": [
+            null,
+            15,
+            null
+          ]
+        },
+        "groq": {
+          "correctRuns": 1,
+          "totalRuns": 3,
+          "successRate": 0.3333333333333333,
+          "taskIds": [
+            "choice-a",
+            null,
+            null
+          ],
+          "minutes": [
+            25,
+            null,
+            null
+          ]
+        }
+      }
+    }
+  ],
+  "runs": [
+    {
+      "scenarioId": "overdue-high-priority",
+      "provider": "gemini",
+      "run": 1,
+      "success": true,
+      "taskId": "urgent-overdue",
+      "taskTitle": "Submit overdue tax documents",
+      "minutes": 45,
+      "reason": "This task is high priority and already overdue, making it the most critical item to address immediately.",
+      "latencyMs": 2020,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 255,
+        "outputTokens": 60,
+        "totalTokens": 315,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0002265,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "overdue-high-priority",
+      "provider": "gemini",
+      "run": 2,
+      "success": true,
+      "taskId": "urgent-overdue",
+      "taskTitle": "Submit overdue tax documents",
+      "minutes": 45,
+      "reason": "This task is high priority and already overdue, making it the most critical item to address immediately.",
+      "latencyMs": 1466,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 255,
+        "outputTokens": 60,
+        "totalTokens": 315,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0002265,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "overdue-high-priority",
+      "provider": "gemini",
+      "run": 3,
+      "success": true,
+      "taskId": "urgent-overdue",
+      "taskTitle": "Submit overdue tax documents",
+      "minutes": 45,
+      "reason": "The task is high priority and already overdue as of the reference date, requiring immediate attention.",
+      "latencyMs": 1595,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 255,
+        "outputTokens": 59,
+        "totalTokens": 314,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.000224,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "overdue-high-priority",
+      "provider": "groq",
+      "run": 1,
+      "success": true,
+      "taskId": "urgent-overdue",
+      "taskTitle": "Submit overdue tax documents",
+      "minutes": 45,
+      "reason": "Submit overdue tax documents before penalties.",
+      "latencyMs": 762,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 404,
+        "outputTokens": 458,
+        "totalTokens": 862,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.00016769999999999998,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "overdue-high-priority",
+      "provider": "groq",
+      "run": 2,
+      "success": true,
+      "taskId": "urgent-overdue",
+      "taskTitle": "Submit overdue tax documents",
+      "minutes": 45,
+      "reason": "Submit overdue tax documents to avoid penalties and comply with tax regulations.",
+      "latencyMs": 1046,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 404,
+        "outputTokens": 436,
+        "totalTokens": 840,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.00016109999999999996,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "overdue-high-priority",
+      "provider": "groq",
+      "run": 3,
+      "success": true,
+      "taskId": "urgent-overdue",
+      "taskTitle": "Submit overdue tax documents",
+      "minutes": 45,
+      "reason": "Submit overdue tax documents to avoid penalties.",
+      "latencyMs": 1021,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 404,
+        "outputTokens": 617,
+        "totalTokens": 1021,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.00021539999999999998,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "same-priority-due-today",
+      "provider": "gemini",
+      "run": 1,
+      "success": true,
+      "taskId": "today",
+      "taskTitle": "Send the client status update",
+      "minutes": 25,
+      "reason": "It is high priority and due today, matching the exact estimated duration.",
+      "latencyMs": 1489,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 246,
+        "outputTokens": 53,
+        "totalTokens": 299,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0002063,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "same-priority-due-today",
+      "provider": "gemini",
+      "run": 2,
+      "success": true,
+      "taskId": "today",
+      "taskTitle": "Send the client status update",
+      "minutes": 25,
+      "reason": "It is high priority and due today, matching the exact estimated duration.",
+      "latencyMs": 1479,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 246,
+        "outputTokens": 53,
+        "totalTokens": 299,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0002063,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "same-priority-due-today",
+      "provider": "gemini",
+      "run": 3,
+      "success": true,
+      "taskId": "today",
+      "taskTitle": "Send the client status update",
+      "minutes": 25,
+      "reason": "It is high priority, due today, and fits the exact estimated duration.",
+      "latencyMs": 1340,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 246,
+        "outputTokens": 54,
+        "totalTokens": 300,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0002088,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "same-priority-due-today",
+      "provider": "groq",
+      "run": 1,
+      "success": true,
+      "taskId": "today",
+      "taskTitle": "Send the client status update",
+      "minutes": 25,
+      "reason": "Send update before due date to keep client informed",
+      "latencyMs": 1226,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 401,
+        "outputTokens": 413,
+        "totalTokens": 814,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.000153975,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "same-priority-due-today",
+      "provider": "groq",
+      "run": 2,
+      "success": true,
+      "taskId": "today",
+      "taskTitle": "Send the client status update",
+      "minutes": 25,
+      "reason": "Send update before end of day to keep client informed.",
+      "latencyMs": 674,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 401,
+        "outputTokens": 403,
+        "totalTokens": 804,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.000150975,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "same-priority-due-today",
+      "provider": "groq",
+      "run": 3,
+      "success": true,
+      "taskId": "today",
+      "taskTitle": "Send the client status update",
+      "minutes": 25,
+      "reason": "Send update before deadline to keep client informed and avoid delays.",
+      "latencyMs": 853,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 401,
+        "outputTokens": 560,
+        "totalTokens": 961,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.00019807499999999998,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "high-soon-vs-low-today",
+      "provider": "gemini",
+      "run": 1,
+      "success": true,
+      "taskId": "high-tomorrow",
+      "taskTitle": "Approve the release checklist",
+      "minutes": 45,
+      "reason": "This is a high-priority task due tomorrow that matches the estimated duration of 45 minutes.",
+      "latencyMs": 2129,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 252,
+        "outputTokens": 61,
+        "totalTokens": 313,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0002281,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "high-soon-vs-low-today",
+      "provider": "gemini",
+      "run": 2,
+      "success": true,
+      "taskId": "high-tomorrow",
+      "taskTitle": "Approve the release checklist",
+      "minutes": 45,
+      "reason": "This is a high-priority task due tomorrow that requires immediate attention and matches the 45-minute estimated duration.",
+      "latencyMs": 3307,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 252,
+        "outputTokens": 65,
+        "totalTokens": 317,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0002381,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "high-soon-vs-low-today",
+      "provider": "gemini",
+      "run": 3,
+      "success": true,
+      "taskId": "high-tomorrow",
+      "taskTitle": "Approve the release checklist",
+      "minutes": 45,
+      "reason": "This is a high-priority task due tomorrow, and 45 minutes matches the estimated time required to complete it.",
+      "latencyMs": 1544,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 252,
+        "outputTokens": 65,
+        "totalTokens": 317,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0002381,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "high-soon-vs-low-today",
+      "provider": "groq",
+      "run": 1,
+      "success": true,
+      "taskId": "high-tomorrow",
+      "taskTitle": "Approve the release checklist",
+      "minutes": 45,
+      "reason": "Finalize release checklist before tomorrow’s due date to ensure timely deployment.",
+      "latencyMs": 1012,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 405,
+        "outputTokens": 231,
+        "totalTokens": 636,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.000099675,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "high-soon-vs-low-today",
+      "provider": "groq",
+      "run": 2,
+      "success": true,
+      "taskId": "high-tomorrow",
+      "taskTitle": "Approve the release checklist",
+      "minutes": 45,
+      "reason": "Finalize release checklist before due date to ensure release readiness.",
+      "latencyMs": 619,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 405,
+        "outputTokens": 370,
+        "totalTokens": 775,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.000141375,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "high-soon-vs-low-today",
+      "provider": "groq",
+      "run": 3,
+      "success": true,
+      "taskId": "high-tomorrow",
+      "taskTitle": "Approve the release checklist",
+      "minutes": 45,
+      "reason": "High priority and due tomorrow; 45 minutes aligns with estimate, ensuring timely completion.",
+      "latencyMs": 1018,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 405,
+        "outputTokens": 434,
+        "totalTokens": 839,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.00016057499999999999,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "only-one-pending",
+      "provider": "gemini",
+      "run": 1,
+      "success": true,
+      "taskId": "pending-only",
+      "taskTitle": "Book the annual checkup",
+      "minutes": 25,
+      "reason": "The task has a manageable estimated duration of 25 minutes and an approaching due date of December 1, making it important to schedule now.",
+      "latencyMs": 1681,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 140,
+        "outputTokens": 70,
+        "totalTokens": 210,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.000217,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "only-one-pending",
+      "provider": "gemini",
+      "run": 2,
+      "success": true,
+      "taskId": "pending-only",
+      "taskTitle": "Book the annual checkup",
+      "minutes": 25,
+      "reason": "The task matches the exact estimated duration and is due soon, requiring immediate focused attention.",
+      "latencyMs": 2028,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 140,
+        "outputTokens": 58,
+        "totalTokens": 198,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.000187,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "only-one-pending",
+      "provider": "gemini",
+      "run": 3,
+      "success": true,
+      "taskId": "pending-only",
+      "taskTitle": "Book the annual checkup",
+      "minutes": 25,
+      "reason": "The task matches the exact estimated duration and is due soon, requiring a short focused effort to complete.",
+      "latencyMs": 1750,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 140,
+        "outputTokens": 61,
+        "totalTokens": 201,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0001945,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "only-one-pending",
+      "provider": "groq",
+      "run": 1,
+      "success": true,
+      "taskId": "pending-only",
+      "taskTitle": "Book the annual checkup",
+      "minutes": 25,
+      "reason": "Schedule appointment before due date.",
+      "latencyMs": 781,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 308,
+        "outputTokens": 294,
+        "totalTokens": 602,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0001113,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "only-one-pending",
+      "provider": "groq",
+      "run": 2,
+      "success": true,
+      "taskId": "pending-only",
+      "taskTitle": "Book the annual checkup",
+      "minutes": 25,
+      "reason": "Schedule appointment before due date",
+      "latencyMs": 692,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 308,
+        "outputTokens": 181,
+        "totalTokens": 489,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0000774,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "only-one-pending",
+      "provider": "groq",
+      "run": 3,
+      "success": true,
+      "taskId": "pending-only",
+      "taskTitle": "Book the annual checkup",
+      "minutes": 25,
+      "reason": "Due date is close and estimated time matches 25 minutes.",
+      "latencyMs": 686,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 308,
+        "outputTokens": 202,
+        "totalTokens": 510,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.00008369999999999999,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "equal-priority-earliest-date",
+      "provider": "gemini",
+      "run": 1,
+      "success": true,
+      "taskId": "nov-thirtieth",
+      "taskTitle": "Confirm the room booking",
+      "minutes": 15,
+      "reason": "This task has the closest upcoming due date of November 30 and can be efficiently completed in a short 15-minute session.",
+      "latencyMs": 1244,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 249,
+        "outputTokens": 70,
+        "totalTokens": 319,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0002497,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "equal-priority-earliest-date",
+      "provider": "gemini",
+      "run": 2,
+      "success": true,
+      "taskId": "nov-thirtieth",
+      "taskTitle": "Confirm the room booking",
+      "minutes": 15,
+      "reason": "This task is due soonest on November 30 and matches the 15-minute time block for a quick completion.",
+      "latencyMs": 2226,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 249,
+        "outputTokens": 68,
+        "totalTokens": 317,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0002447,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "equal-priority-earliest-date",
+      "provider": "gemini",
+      "run": 3,
+      "success": true,
+      "taskId": "nov-thirtieth",
+      "taskTitle": "Confirm the room booking",
+      "minutes": 15,
+      "reason": "It has the earliest due date approaching and takes only 15 minutes to complete quickly.",
+      "latencyMs": 1841,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 249,
+        "outputTokens": 60,
+        "totalTokens": 309,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0002247,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "equal-priority-earliest-date",
+      "provider": "groq",
+      "run": 1,
+      "success": true,
+      "taskId": "nov-thirtieth",
+      "taskTitle": "Confirm the room booking",
+      "minutes": 15,
+      "reason": "Confirm booking before due date to secure venue",
+      "latencyMs": 598,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 403,
+        "outputTokens": 219,
+        "totalTokens": 622,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.000095925,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "equal-priority-earliest-date",
+      "provider": "groq",
+      "run": 2,
+      "success": true,
+      "taskId": "nov-thirtieth",
+      "taskTitle": "Confirm the room booking",
+      "minutes": 15,
+      "reason": "Due date is tomorrow; quick confirmation needed.",
+      "latencyMs": 740,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 403,
+        "outputTokens": 323,
+        "totalTokens": 726,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.000127125,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "equal-priority-earliest-date",
+      "provider": "groq",
+      "run": 3,
+      "success": true,
+      "taskId": "nov-thirtieth",
+      "taskTitle": "Confirm the room booking",
+      "minutes": 15,
+      "reason": "Confirm booking before due date to secure room.",
+      "latencyMs": 705,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 403,
+        "outputTokens": 247,
+        "totalTokens": 650,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.00010432499999999999,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "missing-due-dates",
+      "provider": "gemini",
+      "run": 1,
+      "success": true,
+      "taskId": "dated-soon",
+      "taskTitle": "Submit the travel receipt",
+      "minutes": 15,
+      "reason": "This task has an upcoming due date tomorrow, and its estimated duration fits perfectly into a 15-minute focused work session.",
+      "latencyMs": 1080,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 230,
+        "outputTokens": 56,
+        "totalTokens": 286,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.000209,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "missing-due-dates",
+      "provider": "gemini",
+      "run": 2,
+      "success": true,
+      "taskId": "dated-soon",
+      "taskTitle": "Submit the travel receipt",
+      "minutes": 15,
+      "reason": "It has an upcoming due date tomorrow and can be efficiently completed within a short 15-minute session.",
+      "latencyMs": 1586,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 230,
+        "outputTokens": 62,
+        "totalTokens": 292,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.000224,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "missing-due-dates",
+      "provider": "gemini",
+      "run": 3,
+      "success": true,
+      "taskId": "dated-soon",
+      "taskTitle": "Submit the travel receipt",
+      "minutes": 15,
+      "reason": "This task has an upcoming due date of November 29, 2026, and can be efficiently completed within a 15-minute focused session.",
+      "latencyMs": 1891,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 230,
+        "outputTokens": 74,
+        "totalTokens": 304,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.000254,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "missing-due-dates",
+      "provider": "groq",
+      "run": 1,
+      "success": true,
+      "taskId": "dated-soon",
+      "taskTitle": "Submit the travel receipt",
+      "minutes": 15,
+      "reason": "Due tomorrow, quick task to avoid backlog",
+      "latencyMs": 819,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 393,
+        "outputTokens": 207,
+        "totalTokens": 600,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.00009157499999999999,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "missing-due-dates",
+      "provider": "groq",
+      "run": 2,
+      "success": true,
+      "taskId": "dated-soon",
+      "taskTitle": "Submit the travel receipt",
+      "minutes": 15,
+      "reason": "Must be submitted before the due date of 2026-11-29",
+      "latencyMs": 442,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 393,
+        "outputTokens": 193,
+        "totalTokens": 586,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.000087375,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "missing-due-dates",
+      "provider": "groq",
+      "run": 3,
+      "success": true,
+      "taskId": "dated-soon",
+      "taskTitle": "Submit the travel receipt",
+      "minutes": 15,
+      "reason": "Due tomorrow, quick 15‑minute task to meet deadline",
+      "latencyMs": 586,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 393,
+        "outputTokens": 226,
+        "totalTokens": 619,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.00009727499999999999,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "short-task-near-deadline",
+      "provider": "gemini",
+      "run": 1,
+      "success": true,
+      "taskId": "short-today",
+      "taskTitle": "Approve the final one-page brief",
+      "minutes": 25,
+      "reason": "It is a high-priority task due today that fits well within a standard focused session.",
+      "latencyMs": 2271,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 255,
+        "outputTokens": 62,
+        "totalTokens": 317,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0002315,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "short-task-near-deadline",
+      "provider": "gemini",
+      "run": 2,
+      "success": true,
+      "taskId": "short-today",
+      "taskTitle": "Approve the final one-page brief",
+      "minutes": 25,
+      "reason": "It is high priority, due today, and a 25-minute focus session is ideal to complete it.",
+      "latencyMs": 2479,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 255,
+        "outputTokens": 67,
+        "totalTokens": 322,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.000244,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "short-task-near-deadline",
+      "provider": "gemini",
+      "run": 3,
+      "success": true,
+      "taskId": "short-today",
+      "taskTitle": "Approve the final one-page brief",
+      "minutes": 25,
+      "reason": "It is a high-priority task due today with an estimated duration close to the allowed session length.",
+      "latencyMs": 1532,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 255,
+        "outputTokens": 64,
+        "totalTokens": 319,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0002365,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "short-task-near-deadline",
+      "provider": "groq",
+      "run": 1,
+      "success": true,
+      "taskId": "short-today",
+      "taskTitle": "Approve the final one-page brief",
+      "minutes": 25,
+      "reason": "Finalize brief before end of day to meet deadline.",
+      "latencyMs": 871,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 410,
+        "outputTokens": 494,
+        "totalTokens": 904,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.00017894999999999999,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "short-task-near-deadline",
+      "provider": "groq",
+      "run": 2,
+      "success": true,
+      "taskId": "short-today",
+      "taskTitle": "Approve the final one-page brief",
+      "minutes": 25,
+      "reason": "Quick review and approval fits within 25 minutes, meeting today's deadline.",
+      "latencyMs": 1151,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 410,
+        "outputTokens": 551,
+        "totalTokens": 961,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.00019605,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "short-task-near-deadline",
+      "provider": "groq",
+      "run": 3,
+      "success": true,
+      "taskId": "short-today",
+      "taskTitle": "Approve the final one-page brief",
+      "minutes": 15,
+      "reason": "Quickly approve the brief to meet the deadline today.",
+      "latencyMs": 1244,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 410,
+        "outputTokens": 739,
+        "totalTokens": 1149,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.00025245,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "priority-without-dates",
+      "provider": "gemini",
+      "run": 1,
+      "success": true,
+      "taskId": "high-no-date",
+      "taskTitle": "Resolve the production alert",
+      "minutes": 45,
+      "reason": "High priority production issue requires immediate focused attention.",
+      "latencyMs": 1636,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": null,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 222,
+        "outputTokens": 34,
+        "totalTokens": 256,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0001516,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "priority-without-dates",
+      "provider": "gemini",
+      "run": 2,
+      "success": true,
+      "taskId": "high-no-date",
+      "taskTitle": "Resolve the production alert",
+      "minutes": 45,
+      "reason": "This is a high-priority task addressing a critical production issue, and 45 minutes matches its estimated duration.",
+      "latencyMs": 1432,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": null,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 222,
+        "outputTokens": 65,
+        "totalTokens": 287,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.00022909999999999999,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "priority-without-dates",
+      "provider": "gemini",
+      "run": 3,
+      "success": true,
+      "taskId": "high-no-date",
+      "taskTitle": "Resolve the production alert",
+      "minutes": 45,
+      "reason": "It is a high priority issue that requires immediate attention.",
+      "latencyMs": 1538,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": null,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 222,
+        "outputTokens": 53,
+        "totalTokens": 275,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0001991,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "priority-without-dates",
+      "provider": "groq",
+      "run": 1,
+      "success": true,
+      "taskId": "high-no-date",
+      "taskTitle": "Resolve the production alert",
+      "minutes": 45,
+      "reason": "Immediate resolution needed to prevent service downtime.",
+      "latencyMs": 1020,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": null,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 386,
+        "outputTokens": 236,
+        "totalTokens": 622,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.00009975,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "priority-without-dates",
+      "provider": "groq",
+      "run": 2,
+      "success": true,
+      "taskId": "high-no-date",
+      "taskTitle": "Resolve the production alert",
+      "minutes": 45,
+      "reason": "Immediate resolution needed to prevent downtime.",
+      "latencyMs": 661,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": null,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 386,
+        "outputTokens": 223,
+        "totalTokens": 609,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.00009585,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "priority-without-dates",
+      "provider": "groq",
+      "run": 3,
+      "success": true,
+      "taskId": "high-no-date",
+      "taskTitle": "Resolve the production alert",
+      "minutes": 45,
+      "reason": "Immediate production issue requires quick resolution to prevent downtime.",
+      "latencyMs": 467,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": null,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 386,
+        "outputTokens": 207,
+        "totalTokens": 593,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.00009104999999999999,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "overdue-equal-priority",
+      "provider": "gemini",
+      "run": 1,
+      "success": true,
+      "taskId": "overdue",
+      "taskTitle": "Send the overdue compliance form",
+      "minutes": 25,
+      "reason": "This high-priority task is already overdue and aligns with the estimated duration.",
+      "latencyMs": 1639,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 245,
+        "outputTokens": 55,
+        "totalTokens": 300,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.000211,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "overdue-equal-priority",
+      "provider": "gemini",
+      "run": 2,
+      "success": false,
+      "taskId": null,
+      "taskTitle": null,
+      "minutes": null,
+      "reason": null,
+      "latencyMs": 575,
+      "retries": 1,
+      "correctTask": false,
+      "correctMinutes": null,
+      "errorType": "http_429",
+      "status": 429,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        },
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": null,
+      "estimatedCostUSD": null,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "overdue-equal-priority",
+      "provider": "gemini",
+      "run": 3,
+      "success": false,
+      "taskId": null,
+      "taskTitle": null,
+      "minutes": null,
+      "reason": null,
+      "latencyMs": 549,
+      "retries": 1,
+      "correctTask": false,
+      "correctMinutes": null,
+      "errorType": "http_429",
+      "status": 429,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        },
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": null,
+      "estimatedCostUSD": null,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "overdue-equal-priority",
+      "provider": "groq",
+      "run": 1,
+      "success": true,
+      "taskId": "overdue",
+      "taskTitle": "Send the overdue compliance form",
+      "minutes": 25,
+      "reason": "Address compliance deadline immediately to avoid penalties.",
+      "latencyMs": 819,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": true,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 400,
+        "outputTokens": 380,
+        "totalTokens": 780,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.000144,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "overdue-equal-priority",
+      "provider": "groq",
+      "run": 2,
+      "success": false,
+      "taskId": null,
+      "taskTitle": null,
+      "minutes": null,
+      "reason": null,
+      "latencyMs": 410,
+      "retries": 1,
+      "correctTask": false,
+      "correctMinutes": null,
+      "errorType": "http_429",
+      "status": 429,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        },
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": null,
+      "estimatedCostUSD": null,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "overdue-equal-priority",
+      "provider": "groq",
+      "run": 3,
+      "success": false,
+      "taskId": null,
+      "taskTitle": null,
+      "minutes": null,
+      "reason": null,
+      "latencyMs": 393,
+      "retries": 1,
+      "correctTask": false,
+      "correctMinutes": null,
+      "errorType": "http_429",
+      "status": 429,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        },
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": null,
+      "estimatedCostUSD": null,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "missing-date-tie",
+      "provider": "gemini",
+      "run": 1,
+      "success": false,
+      "taskId": null,
+      "taskTitle": null,
+      "minutes": null,
+      "reason": null,
+      "latencyMs": 595,
+      "retries": 1,
+      "correctTask": false,
+      "correctMinutes": null,
+      "errorType": "http_429",
+      "status": 429,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        },
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": null,
+      "estimatedCostUSD": null,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "missing-date-tie",
+      "provider": "gemini",
+      "run": 2,
+      "success": true,
+      "taskId": "choice-b",
+      "taskTitle": "Review a saved note",
+      "minutes": 15,
+      "reason": "Quick low-priority task that fits well into a short 15-minute focused session.",
+      "latencyMs": 1567,
+      "retries": 1,
+      "correctTask": true,
+      "correctMinutes": null,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": {
+        "inputTokens": 212,
+        "outputTokens": 49,
+        "totalTokens": 261,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.0001861,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "missing-date-tie",
+      "provider": "gemini",
+      "run": 3,
+      "success": false,
+      "taskId": null,
+      "taskTitle": null,
+      "minutes": null,
+      "reason": null,
+      "latencyMs": 555,
+      "retries": 1,
+      "correctTask": false,
+      "correctMinutes": null,
+      "errorType": "http_429",
+      "status": 429,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        },
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": null,
+      "estimatedCostUSD": null,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "scenarioId": "missing-date-tie",
+      "provider": "groq",
+      "run": 1,
+      "success": true,
+      "taskId": "choice-a",
+      "taskTitle": "Sketch a feature idea",
+      "minutes": 25,
+      "reason": "Quick ideation to capture concept before forgetting",
+      "latencyMs": 612,
+      "retries": 0,
+      "correctTask": true,
+      "correctMinutes": null,
+      "errorType": null,
+      "status": null,
+      "attemptErrors": [],
+      "usage": {
+        "inputTokens": 381,
+        "outputTokens": 242,
+        "totalTokens": 623,
+        "costUSD": null
+      },
+      "estimatedCostUSD": 0.00010117499999999999,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "missing-date-tie",
+      "provider": "groq",
+      "run": 2,
+      "success": false,
+      "taskId": null,
+      "taskTitle": null,
+      "minutes": null,
+      "reason": null,
+      "latencyMs": 423,
+      "retries": 1,
+      "correctTask": false,
+      "correctMinutes": null,
+      "errorType": "http_429",
+      "status": 429,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        },
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": null,
+      "estimatedCostUSD": null,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "scenarioId": "missing-date-tie",
+      "provider": "groq",
+      "run": 3,
+      "success": false,
+      "taskId": null,
+      "taskTitle": null,
+      "minutes": null,
+      "reason": null,
+      "latencyMs": 422,
+      "retries": 1,
+      "correctTask": false,
+      "correctMinutes": null,
+      "errorType": "http_429",
+      "status": 429,
+      "attemptErrors": [
+        {
+          "type": "http_429",
+          "status": 429
+        },
+        {
+          "type": "http_429",
+          "status": 429
+        }
+      ],
+      "usage": null,
+      "estimatedCostUSD": null,
+      "model": "openai/gpt-oss-20b"
+    }
+  ],
+  "files": {
+    "json": "2026-11-28T10-25-11-301Z.json",
+    "csv": "2026-11-28T10-25-11-301Z.csv"
+  }
+}

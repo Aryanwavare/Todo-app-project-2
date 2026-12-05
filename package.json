@@ -1,0 +1,15 @@
+{
+  "name": "todo-app-project-2",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently --kill-others --names auth,tasks \"npm run dev --prefix backend\" \"npm run tasks\"",
+    "dev:all": "concurrently --kill-others --names auth,tasks,frontend \"npm run dev --prefix backend\" \"npm run tasks\" \"wait-on http://localhost:5000/ tcp:localhost:3000 && npm run serve --prefix frontend\"",
+    "frontend": "npm run dev:all",
+    "tasks": "npm run dev --prefix todo-api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "wait-on": "^8.0.3"
+  }
+}

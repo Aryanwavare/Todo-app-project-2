@@ -8,6 +8,7 @@ const pool = new Pool({
   database: process.env.DB_NAME || "todo_app",
   user: process.env.DB_USER || "postgres",
   password: process.env.DB_PASSWORD,
+  connectionTimeoutMillis: 3000,
 });
 
 pool.on("error", (error) => {
